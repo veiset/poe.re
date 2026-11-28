@@ -37,7 +37,8 @@ const view = (language: Language = "ENGLISH", profileName = "default") =>
   </ProfileContext.Provider>;
 const generate = () => screen.getByRole("button", {name: "Generate regex"});
 const ready = () => waitFor(() => expect(generate()).toBeEnabled());
-const doctorRow = () => screen.getByText("The Doctor").closest("li")!;
+const cardRow = (name: string) => screen.getByText(name).closest<HTMLDivElement>(".selectable-token-list-selectable")!;
+const doctorRow = () => cardRow("The Doctor");
 const deferred = <T,>() => {
   let resolve!: (value: T) => void;
   const promise = new Promise<T>((done) => { resolve = done; });
@@ -64,13 +65,13 @@ describe("Divination Card page", () => {
     fireEvent.change(screen.getByLabelText("Max chaos"), {target: {value: "0.49"}});
     fireEvent.click(generate());
     expect(screen.getByText('"xam"')).toBeInTheDocument();
-    expect(within(doctorRow()).getByText("Included")).toBeInTheDocument();
-    expect(within(screen.getByText("Unpriced card").closest("li")!).getByText("No price")).toBeInTheDocument();
+    expect(doctorRow()).toHaveClass("selectable-token-list-selected");
+    expect(within(cardRow("Unpriced card")).getByText("No price")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", {name: "Copy"}));
     await waitFor(() => expect(navigator.clipboard.writeText).toHaveBeenCalledWith('"xam"'));
     fireEvent.change(screen.getByLabelText("Max chaos"), {target: {value: "0.5"}});
-    expect(screen.queryByText('"xam"')).not.toBeInTheDocument();
-    expect(screen.queryByText("Included")).not.toBeInTheDocument();
+    expect(screen.getByText('"xam"')).toBeInTheDocument();
+    expect(doctorRow()).toHaveClass("selectable-token-list-selected");
   });
 
   it("uses localized regexes and retains bounds when language changes", async () => {
@@ -83,7 +84,6 @@ describe("Divination Card page", () => {
     expect(screen.getByText("O Doutor")).toBeInTheDocument();
     expect(screen.getByLabelText("Min chaos")).toHaveValue(0.49);
     expect(screen.queryByText('"xam"')).not.toBeInTheDocument();
-    fireEvent.click(generate());
     expect(screen.getByText('"klo"')).toBeInTheDocument();
     expect(screen.getByText("0.49 chaos")).toBeInTheDocument();
   });
@@ -114,7 +114,7 @@ describe("Divination Card page", () => {
     expect(screen.getByText('"xam"')).toBeInTheDocument();
     league("Hardcore");
     page.rerender(view());
-    expect(screen.queryByText('"xam"')).not.toBeInTheDocument();
+    expect(screen.getByText('"xam"')).toBeInTheDocument();
   });
 
   it("distinguishes a failed price request from an empty league and retries", async () => {
@@ -161,10 +161,13 @@ describe("Divination Card page", () => {
     render(view());
     await ready();
     fireEvent.change(screen.getByLabelText("Min chaos"), {target: {value: "0.25"}});
+    fireEvent.click(generate());
     expect(loadSettings("default").divination.minPrice).toBe("0.25");
     updateSettings("default", (latest) => ({...latest, map: {...latest.map, quantity: "73"}}));
     fireEvent.click(screen.getByRole("button", {name: "Reset"}));
     expect(loadSettings("default").divination).toEqual(defaultSettings.divination);
+    expect(loadSettings("default").divination.selected).toEqual([]);
+    expect(screen.queryByText('"xam"')).not.toBeInTheDocument();
     expect(loadSettings("default").map.quantity).toBe("73");
   });
 
@@ -191,5 +194,98 @@ describe("Divination Card page", () => {
     fireEvent.change(screen.getByLabelText("Max chaos"), {target: {value: "3"}});
     fireEvent.click(generate());
     expect(screen.getByText("No priced cards match this range.")).toBeInTheDocument();
+  });
+
+  it("includes expensive cards with the new default maximum and restores that maximum on Reset", async () => {
+    vi.mocked(economy.fetchEconomyFile).mockResolvedValue(prices(2000));
+    render(view());
+    await ready();
+    expect(screen.getByLabelText("Max chaos")).toHaveValue(999999);
+    fireEvent.click(generate());
+    expect(screen.getByText('"xam"')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Max chaos"), {target: {value: "10"}});
+    fireEvent.click(screen.getByRole("button", {name: "Reset"}));
+    expect(screen.getByLabelText("Max chaos")).toHaveValue(999999);
+  });
+
+  it("preserves a saved maximum until Reset applies and saves the defaults", async () => {
+    localStorage.setItem("profiles", JSON.stringify({default: {
+      ...defaultSettings, divination: {minPrice: "0.25", maxPrice: "999", selected: ["doctor"]},
+    }}));
+    render(view());
+    await ready();
+    expect(screen.getByLabelText("Max chaos")).toHaveValue(999);
+    expect(loadSettings("default").divination).toEqual({
+      minPrice: "0.25", maxPrice: "999", selected: ["doctor"],
+    });
+    expect(screen.getByText('"xam"')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", {name: "Reset"}));
+    expect(screen.getByLabelText("Max chaos")).toHaveValue(999999);
+    expect(loadSettings("default").divination).toEqual(defaultSettings.divination);
+  });
+
+  it("allows manual selection and deselection after price selection, persisting stable cardIds", async () => {
+    render(view());
+    await ready();
+    fireEvent.click(generate());
+    expect(loadSettings("default").divination.selected).toEqual(["doctor"]);
+    fireEvent.click(screen.getByText("Unpriced card"));
+    expect(screen.getByText('"xam|unpriced"')).toBeInTheDocument();
+    expect(loadSettings("default").divination.selected).toEqual(["doctor", "unpriced"]);
+    fireEvent.click(screen.getByText("The Doctor"));
+    expect(screen.getByText('"unpriced"')).toBeInTheDocument();
+    expect(doctorRow()).not.toHaveClass("selectable-token-list-selected");
+    expect(loadSettings("default").divination.selected).toEqual(["unpriced"]);
+    fireEvent.click(generate());
+    expect(screen.getByText('"xam"')).toBeInTheDocument();
+    expect(loadSettings("default").divination.selected).toEqual(["doctor"]);
+  });
+
+  it("restores the saved selection after remount and translates it by cardId even if token IDs change", async () => {
+    const page = render(view());
+    await ready();
+    fireEvent.click(generate());
+    fireEvent.click(screen.getByText("Unpriced card"));
+    page.unmount();
+    vi.mocked(data.loadDivinationCards).mockImplementation(async (language) => {
+      const value = catalog(language);
+      value.tokens.forEach((token) => { token.id += 100; });
+      return value;
+    });
+    render(view("PORTUGUESE"));
+    await ready();
+    expect(screen.getByText('"klo|unpriced"')).toBeInTheDocument();
+    expect(cardRow("O Doutor")).toHaveClass("selectable-token-list-selected");
+    expect(cardRow("Unpriced card")).toHaveClass("selectable-token-list-selected");
+    expect(loadSettings("default").divination.selected).toEqual(["doctor", "unpriced"]);
+  });
+
+  it("restores and allows editing a saved selection when economy prices are unavailable", async () => {
+    localStorage.setItem("profiles", JSON.stringify({default: {
+      ...defaultSettings, divination: {...defaultSettings.divination, selected: ["doctor"]},
+    }}));
+    vi.mocked(economy.fetchEconomyFile).mockRejectedValue(new Error("Prices unavailable"));
+    render(view());
+    await screen.findByRole("alert");
+    expect(await screen.findByText('"xam"')).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Unpriced card"));
+    expect(screen.getByText('"xam|unpriced"')).toBeInTheDocument();
+    expect(generate()).toBeDisabled();
+  });
+
+  it("uses the existing result-box error for an overlong manual selection", async () => {
+    vi.mocked(data.loadDivinationCards).mockImplementation(async (language) => {
+      const value = catalog(language);
+      value.tokens[0].regex = "a".repeat(248);
+      return value;
+    });
+    render(view());
+    await ready();
+    fireEvent.click(generate());
+    fireEvent.click(screen.getByText("Unpriced card"));
+    expect(screen.getByText(/PoE client has a max limit of 250/)).toBeInTheDocument();
+    expect(loadSettings("default").divination.selected).toEqual(["doctor", "unpriced"]);
+    fireEvent.click(screen.getByText("Unpriced card"));
+    expect(screen.queryByText(/PoE client has a max limit of 250/)).not.toBeInTheDocument();
   });
 });

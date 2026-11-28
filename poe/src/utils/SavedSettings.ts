@@ -278,6 +278,7 @@ export interface TattooSettings {
 export interface DivinationSettings {
   minPrice: string;
   maxPrice: string;
+  selected: string[];
 }
 
 export interface VendorSettings {
@@ -605,7 +606,8 @@ export const defaultSettings: SavedSettings = {
   itemCrafting: itemCraftingDefault,
   divination: {
     minPrice: "0",
-    maxPrice: "999",
+    maxPrice: "999999",
+    selected: [],
   },
   tattoo: {
     minValue: "",

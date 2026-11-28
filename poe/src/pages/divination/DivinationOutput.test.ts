@@ -1,6 +1,6 @@
 import {describe, expect, it} from "vitest";
 import type {PricedDivinationCard} from "./DivinationData";
-import {maxDivinationRegexLength, selectDivinationPriceRegex} from "./DivinationOutput";
+import {generateDivinationRegex, maxDivinationRegexLength, selectDivinationPriceRegex} from "./DivinationOutput";
 
 const card = (cardId: string, regex: string, chaosValue: number | undefined): PricedDivinationCard =>
   ({cardId, name: cardId, regex, chaosValue});
@@ -49,5 +49,16 @@ describe("divination regex output", () => {
     const cards = [card("b", "bb", 1), card("a", "aa", 1)];
     expect(select(cards).regex).toBe('"aa|bb"');
     expect(cards[0].cardId).toBe("b");
+  });
+
+  it("generates manual selections by stable cardId, including unpriced cards and ignoring removed cards", () => {
+    const cards = [card("doctor", "xam", 2000), card("unpriced", "os$", undefined)];
+    expect(generateDivinationRegex(cards, ["unpriced", "removed", "doctor"])).toBe('"os$|xam"');
+    expect(generateDivinationRegex(cards, [])).toBe("");
+  });
+
+  it("keeps all manual selections in the output so the shared result box can report overflow", () => {
+    const cards = [card("a", "a".repeat(248), 1), card("b", "bb", undefined)];
+    expect(generateDivinationRegex(cards, ["a", "b"]).length).toBe(253);
   });
 });

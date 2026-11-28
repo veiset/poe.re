@@ -59,29 +59,18 @@
   font-size: 16px;
 }
 
-.divination-list {
+.divination-card .selectable-token-list-mod-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
   gap: 2px 12px;
   min-width: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  width: 100%;
+  box-sizing: border-box;
 }
 
-.divination-item {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 12px;
+.divination-card .selectable-token-list-selectable {
   min-width: 0;
-  padding: 8px;
-  border-radius: 3px;
   overflow-wrap: anywhere;
-}
-
-.divination-item > :first-child {
-  flex: 1;
 }
 
 .divination-price {
@@ -89,15 +78,6 @@
   white-space: nowrap;
 }
 
-.divination-item-selected {
-  background: #c0ecfa;
-  color: #000;
-}
-
-.divination-item-selected .divination-price {
+.divination-card .selectable-token-list-selected .divination-price {
   color: #713b12;
-}
-
-.divination-included {
-  font-size: 12px;
 }

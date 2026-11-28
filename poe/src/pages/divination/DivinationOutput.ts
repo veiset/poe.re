@@ -8,6 +8,13 @@ export interface DivinationPriceRegexResult {
 
 export const maxDivinationRegexLength = 250;
 
+export function generateDivinationRegex(cards: PricedDivinationCard[], selected: string[]): string {
+  const cardsById = new Map(cards.map((card) => [card.cardId, card]));
+  const regex = selected.map((cardId) => cardsById.get(cardId)?.regex)
+    .filter((term): term is string => term !== undefined).join("|");
+  return regex.length > 0 ? `"${regex}"` : "";
+}
+
 export function selectDivinationPriceRegex(
   cards: PricedDivinationCard[],
   minValue: number | undefined,
