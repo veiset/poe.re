@@ -34,11 +34,12 @@ export const poeShare: ShareConfig<SavedSettings> = {
       count(ultimatum.rewards.length, "reward"),
       count(ultimatum.sacrifices.length, "sacrifice"),
     ]},
+    {key: "divination", label: "Divination Cards", info: ({divination}) => [count(divination.selected.length, "card")]},
   ],
   keep: ["language", "version"],
   landingPages: [
     ["map", "/maps"], ["itemCrafting", "/items"], ["beast", "/beast"], ["tattoo", "/tattoo"], ["ultimatum", "/ultimatum"],
-    ["runegraft", "/runegraft"], ["heist", "/heist"], ["gems", "/gems"], ["vendor", "/vendor"],
+    ["runegraft", "/runegraft"], ["heist", "/heist"], ["gems", "/gems"], ["vendor", "/vendor"], ["divination", "/divination"],
   ],
   fallbackPage: "/favorites",
   exportSettings,

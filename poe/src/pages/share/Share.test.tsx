@@ -84,6 +84,7 @@ describe("Share page", () => {
     [shareFixtures[0], "/maps"],
     [{...share, profile: {name: "tattoos and vendor", tattoo: {minValue: "5"}, vendor: {anySixLink: true}}}, "/tattoo"],
     [shareFixtures[1], "/vendor"],
+    [{...share, profile: {name: "cards", divination: {minPrice: "50"}}}, "/divination"],
     [{...share, profile: {name: "defaults"}}, "/favorites"],
   ])("goes to the first page the profile has settings for (%#)", async (body, page) => {
     answer.body = body;
@@ -94,6 +95,15 @@ describe("Share page", () => {
     mount();
     fireEvent.click(await open());
     expect(replace).toHaveBeenCalledWith(page);
+  });
+
+  it("opens a share with the Divination Card page's settings", async () => {
+    const divination = {minPrice: "50", maxPrice: "5000", selected: ["Metadata/Items/DivinationCards/DivinationCardTheDoctor"]};
+    answer.body = {...share, profile: {name: "cards", version: defaultSettings.version, divination}};
+    mount();
+    fireEvent.click(await open());
+    expect(document.querySelector(".share-categories li")).toHaveTextContent("Divination Cards1 card");
+    expect(profiles().cards.divination).toEqual(divination);
   });
 
   it("keeps an existing profile of the same name, and opens the share beside it", async () => {
