@@ -81,6 +81,15 @@ describe("ConfirmDialog", () => {
     }
   });
 
+  // The Enter that opened the dialog lands on its confirm button while the key is still held
+  test.each([
+    ["held", true, false],
+    ["fresh", false, true],
+  ])("lets Enter act on the confirm button only when it is a new press (%s)", (_, repeat, acts) => {
+    renderDialog();
+    expect(fireEvent.keyDown(screen.getByRole("button", {name: "Reset"}), {key: "Enter", repeat})).toBe(acts);
+  });
+
   // A click on the title or body moves focus to document.body, outside the dialog's own key handling
   describe("with focus moved to the page body", () => {
     const focusBody = () => (document.activeElement as HTMLElement).blur();

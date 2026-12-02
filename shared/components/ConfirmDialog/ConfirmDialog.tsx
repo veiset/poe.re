@@ -46,6 +46,9 @@ export const ConfirmDialog = ({title, body, confirmLabel, tone, onConfirm, onCan
     event.stopPropagation();
     if (event.key === "Escape") {
       onCancel();
+    } else if (event.key === "Enter" && event.repeat) {
+      // The Enter that opened the dialog is still held down; it must not answer it too
+      event.preventDefault();
     } else if (event.key === "Tab") {
       const first = cancelRef.current, last = confirmRef.current;
       if (event.shiftKey && document.activeElement === first) {
