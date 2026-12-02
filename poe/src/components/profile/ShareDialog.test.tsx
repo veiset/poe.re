@@ -34,7 +34,7 @@ describe("Share dialog", () => {
     expect(section(/Gems/).parentElement).toHaveTextContent("Gems (1 gem)");
     expect(section(/Tattoo/).parentElement).toHaveTextContent("Tattoo (1 setting changed)");
     expect(screen.getAllByRole("checkbox")).toHaveLength(3);
-    expect(screen.getByText(/nothing to share:/)).toHaveTextContent("No changes / nothing to share:Favorites, Vendor, Items, Heist, Bestiary, Runegraft, Ultimatum");
+    expect(screen.getByText(/nothing to share:/)).toHaveTextContent("No changes / nothing to share:Favorites, Vendor, Items, Heist, Bestiary, Runegraft, Ultimatum, Divination Cards");
   });
 
   it("shares the settings that differ from the defaults, and shows the link", async () => {
@@ -55,6 +55,16 @@ describe("Share dialog", () => {
         map: {badIds: [1, 2, 3], goodIds: [4], quantity: "80"}, gems: {selected: [7]}, tattoo: {minValue: "5"},
       },
     });
+  });
+
+  it("shares the Divination Card page's settings", async () => {
+    cleanup();
+    const divination = {minPrice: "50", maxPrice: "5000", selected: ["Metadata/Items/DivinationCards/DivinationCardTheDoctor"]};
+    render(<ShareDialog config={poeShare} settings={{...defaultSettings, name: "cards", divination}} onClose={() => {}}/>);
+    expect(section(/Divination Cards/).parentElement).toHaveTextContent("Divination Cards (1 card)");
+    share();
+    await screen.findByRole("button", {name: "Copy link"});
+    expect(body().profile).toEqual({name: "cards", language: defaultSettings.language, version: defaultSettings.version, divination});
   });
 
   it("leaves out the sections that are unticked, and sends the name, author and description", async () => {
