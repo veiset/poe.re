@@ -1,7 +1,7 @@
 .confirm-dialog-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 200;
+  z-index: 1001; /* above the profile popover, .new-profile-box (1000) */
   display: grid;
   place-items: center;
   padding: 18px;
