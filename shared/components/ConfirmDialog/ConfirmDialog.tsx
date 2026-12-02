@@ -34,7 +34,8 @@ export const ConfirmDialog = ({title, body, confirmLabel, tone, onConfirm, onCan
       if (backdropRef.current?.contains(event.target as Node)) return;
       if (event.key === "Escape") onCancel();
       else if (event.key === "Tab") (event.shiftKey ? confirmRef : cancelRef).current?.focus();
-      event.preventDefault();
+      // Other keys keep their browser action, e.g. Ctrl+C and F5
+      if (["Enter", " ", "Escape", "Tab"].includes(event.key)) event.preventDefault();
       event.stopPropagation();
     };
     document.addEventListener("keydown", keepKeys, true);

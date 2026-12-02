@@ -94,13 +94,13 @@ describe("ConfirmDialog", () => {
   describe("with focus moved to the page body", () => {
     const focusBody = () => (document.activeElement as HTMLElement).blur();
 
-    test("keeps Enter from reaching window keydown listeners", () => {
+    test.each(["Enter", "c"])("keeps %s from reaching window keydown listeners", (key) => {
       const windowKeydown = vi.fn();
       window.addEventListener("keydown", windowKeydown);
       try {
         renderDialog();
         focusBody();
-        fireEvent.keyDown(document.body, {key: "Enter"});
+        fireEvent.keyDown(document.body, {key});
         expect(windowKeydown).not.toHaveBeenCalled();
       } finally {
         window.removeEventListener("keydown", windowKeydown);
@@ -128,8 +128,20 @@ describe("ConfirmDialog", () => {
     ])("moves focus back into the dialog on %s", (_, shiftKey, to) => {
       renderDialog();
       focusBody();
-      fireEvent.keyDown(document.body, {key: "Tab", shiftKey});
+      expect(fireEvent.keyDown(document.body, {key: "Tab", shiftKey})).toBe(false);
       expect(screen.getByRole("button", {name: to})).toHaveFocus();
+    });
+
+    test.each([
+      ["Ctrl+C", {key: "c", ctrlKey: true}, true],
+      ["F5", {key: "F5"}, true],
+      ["Enter", {key: "Enter"}, false],
+      ["Space", {key: " "}, false],
+      ["Escape", {key: "Escape"}, false],
+    ])("leaves %s to the browser unless it is a key the dialog handles", (_, init, left) => {
+      renderDialog();
+      focusBody();
+      expect(fireEvent.keyDown(document.body, init)).toBe(left);
     });
   });
 
@@ -140,7 +152,7 @@ describe("ConfirmDialog", () => {
     renderDialog();
     const start = screen.getByRole("button", {name: from});
     start.focus();
-    fireEvent.keyDown(start, {key: "Tab", shiftKey});
+    expect(fireEvent.keyDown(start, {key: "Tab", shiftKey})).toBe(false);
     expect(screen.getByRole("button", {name: to})).toHaveFocus();
   });
 
