@@ -36,6 +36,10 @@ const view = (language: Language = "ENGLISH", profileName = "default") =>
     <DivinationCards/>
   </ProfileContext.Provider>;
 const generate = () => screen.getByRole("button", {name: "Generate regex"});
+const confirmReset = () => {
+  fireEvent.click(screen.getByRole("button", {name: "Reset"}));
+  fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", {name: "Reset"}));
+};
 const ready = () => waitFor(() => expect(generate()).toBeEnabled());
 const cardRow = (name: string) => screen.getByText(name).closest<HTMLDivElement>(".selectable-token-list-selectable")!;
 const doctorRow = () => cardRow("The Doctor");
@@ -164,7 +168,7 @@ describe("Divination Card page", () => {
     fireEvent.click(generate());
     expect(loadSettings("default").divination.minPrice).toBe("0.25");
     updateSettings("default", (latest) => ({...latest, map: {...latest.map, quantity: "73"}}));
-    fireEvent.click(screen.getByRole("button", {name: "Reset"}));
+    confirmReset();
     expect(loadSettings("default").divination).toEqual(defaultSettings.divination);
     expect(loadSettings("default").divination.selected).toEqual([]);
     expect(screen.queryByText('"xam"')).not.toBeInTheDocument();
@@ -204,7 +208,7 @@ describe("Divination Card page", () => {
     fireEvent.click(generate());
     expect(screen.getByText('"xam"')).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Max chaos"), {target: {value: "10"}});
-    fireEvent.click(screen.getByRole("button", {name: "Reset"}));
+    confirmReset();
     expect(screen.getByLabelText("Max chaos")).toHaveValue(999999);
   });
 
@@ -219,7 +223,7 @@ describe("Divination Card page", () => {
       minPrice: "0.25", maxPrice: "999", selected: ["doctor"],
     });
     expect(screen.getByText('"xam"')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", {name: "Reset"}));
+    confirmReset();
     expect(screen.getByLabelText("Max chaos")).toHaveValue(999999);
     expect(loadSettings("default").divination).toEqual(defaultSettings.divination);
   });
