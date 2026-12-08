@@ -1,6 +1,6 @@
 # Data usage
 
-For the generated data on https://data.poe.re and its copies in this repo. The
+For the generated data on https://data.poe.re. The
 [AGPL](LICENSE) covers the code, not the data.
 
 ## Fine without asking
