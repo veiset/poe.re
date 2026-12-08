@@ -6,11 +6,11 @@ import type {Language} from "@shared/typedefs/Language";
 
 const off = {enabled: false, include: false};
 const noMapTypes: MapSettings["mapTypes"] = {shaper: off, elder: off, conqueror: off, originator: off, blighted: off, blightRavaged: off};
-const mapMods = import.meta.glob<{tokens: {rawText: string}[]}>("../../../generated/mapmods/Generated.Map.*.json", {eager: true, import: "default"});
+const mapMods = import.meta.glob<{tokens: {rawText: string}[]}>("./fixtures/Generated.Map.*.json", {eager: true, import: "default"});
 
 const termRegex = (term: string) => new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
 // Map mod lines with the [Keyword|Text] markup resolved both ways
-const modLines = (language: Language) => mapMods[`../../../generated/mapmods/Generated.Map.${language}.json`].tokens
+const modLines = (language: Language) => mapMods[`./fixtures/Generated.Map.${language}.json`].tokens
   .flatMap((token) => token.rawText.split("|"))
   .flatMap((line) => [line.replace(/\[[^\]|]*\|([^\]]*)\]/g, "$1"), line.replace(/\[([^\]|]*)(\|[^\]]*)?\]/g, "$1")]);
 
@@ -46,7 +46,7 @@ describe("map types in the map regex", () => {
   });
 
   test("excluded map types share the term of the excluded mods", () => {
-    const english = JSON.parse(JSON.stringify(mapMods["../../../generated/mapmods/Generated.Map.ENGLISH.json"])) as RegexResult<any>;
+    const english = JSON.parse(JSON.stringify(mapMods["./fixtures/Generated.Map.ENGLISH.json"])) as RegexResult<any>;
     const taunted = english.tokens.find((token) => token.rawText.includes("Monsters cannot be Taunted"))!;
     const mapTypes = {...noMapTypes, shaper: {enabled: true, include: false}, elder: {enabled: true, include: false}};
     const regex = generateMapModRegex({...settings(mapTypes), badIds: [taunted.id]}, english, "ENGLISH");

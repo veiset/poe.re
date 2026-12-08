@@ -15,7 +15,7 @@ Solve the problem at hand with the smallest change that does it, and don't refac
   - A Node script, such as `pnpm fetch-typedefs`: `fetch(url, {headers: {"User-Agent": "fetch-typedefs/1.0 (terminal)"}})`.
   - A dev server on your machine: `mytool/1.0 (local)`.
   - A desktop app: `mytool/1.0 (local app)`.
-- `<app>/generated` and `<app>/public/generated` are older copies: the local fallback, test fixtures, and read by other projects. Don't edit them by hand, and don't read the JSON in full (`poe/generated` is 124 MB).
+- The repo has no copy of the data, except the map mods in `poe/src/pages/maps/fixtures`, which two tests use. They're a copy from data.poe.re: don't edit them by hand.
 
 ## Trade ids
 

@@ -113,9 +113,6 @@ pnpm fetch-typedefs
 It downloads the files listed in https://data.poe.re/typedefs/SHA256SUMS and removes the ones R2
 no longer has. Commit the result with the code that needs it.
 
-The copies in `<app>/public/generated` are still deployed with the app. To read them instead of
-R2, change `dataSource` in `shared/generatedData.ts` to `"local"`.
-
 `GeneratedDataProvider` (`shared/components/GeneratedData/`) is the first thing each app renders
 (`index.tsx`). It finds the data (`current.json`), runs the profile migrations, and then renders the
 app, so everything after it can count on the patch; `useGeneratedData()` gives it to components.
@@ -133,9 +130,6 @@ Trade search buttons rely on mappings from mod ids to the official trade APIs' s
 poe-item-gen generates them with the rest of the data, and the apps load them from R2 like the
 other generated files: `trade-ids/Generated.TradeIds.Map.min.json` (PoE1), and
 `trade-ids/Generated.TradeIds.Waystone.min.json` and `Generated.TradeIds.Tablet.min.json` (PoE2).
-
-The old copies in `poe/src/generated/mapmods/trade/` and `poe2/public/generated/trade/` aren't used
-anymore. Other projects still read them, so they stay for a while.
 
 ## Deployment (Cloudflare)
 
