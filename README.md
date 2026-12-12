@@ -162,13 +162,6 @@ The worker writes the filtered PoE1 and PoE2 league lists to `leagues.txt` and
 `poe2-leagues.txt` in the R2 bucket. The frontend reads those files through
 the CDN-backed `VITE_ECONOMY_URL` endpoint.
 
-### Advertising
-
-Ads on **poe.re** and **poe2.re** are served by NitroPay; the code lives in
-`shared/components/ads/`, `shared/core/nitroAds*` and each app's `index.html`
-(the site script) and page header (the placement). See the
-[privacy page](https://poe.re/privacy) for what is collected and by whom.
-
 ### Economy storage
 
 The R2 bucket, `economy.poe.re` custom domain, CORS policy, and CDN cache rule
