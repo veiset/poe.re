@@ -106,7 +106,8 @@ function itemMods(settings: VendorGroup["itemMods"]): (string | null)[] {
   ].filter((e) => e !== null).join("|")
 
   return [
-    settings.physical ? "ph.*da" : null,
+    // Ends the line or goes on with " to Attacks", so a weapon's "Physical Damage: 8-13" property doesn't match (#597).
+    settings.physical ? "ysical damage($| to)" : null,
     settings.spellDamage ? "ell.*ge$" : null,
     eleDamage ? `\\d ${eleString}.+da` : null,
     settings.skillLevel ? "^\\+.*ills$" : null,

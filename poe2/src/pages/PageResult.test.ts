@@ -55,6 +55,34 @@ describe("poe2 generateVendorRegex", () => {
     expect(generateVendorRegex(g)).toBe(`"^\\+.*os sp.*ls$"`);
   });
 
+  test("physical damage matches the mods and not a weapon's property line (#597)", () => {
+    const g = vendorGroup({
+      itemMods: {...defaultSettings.vendor.vendorGroups[0].itemMods, physical: true},
+    });
+    const quoted = generateVendorRegex(g);
+    expect(quoted).toBe(`"ysical damage($| to)"`);
+    const regex = new RegExp(quoted.slice(1, -1), "im");
+    const matches = (item: string[]) => regex.test(item.join("\n"));
+
+    const weapon = [
+      "Item Class: One Hand Maces",
+      "Rarity: Magic",
+      "Wooden Club",
+      "Physical Damage: 12-20",
+      "Critical Hit Chance: 5.00%",
+      "Attacks per Second: 1.45",
+      "Item Level: 3",
+    ];
+    expect(matches(weapon)).toBe(false);
+    expect(matches([...weapon, "+12 to Accuracy Rating"])).toBe(false);
+    expect(matches([...weapon, "45% increased Physical Damage"])).toBe(true);
+    expect(matches([...weapon, "Adds 2 to 4 Physical Damage"])).toBe(true);
+    expect(matches(["Item Class: Rings", "Iron Ring", "Adds 1 to 4 Physical Damage to Attacks"])).toBe(true);
+    expect(matches(["Item Class: Quivers", "Broadhead Quiver", "12% increased Global Physical Damage"])).toBe(true);
+    expect(matches(["Item Class: Body Armours", "Armour: 45", "5 to 7 Physical Thorns damage"])).toBe(false);
+    expect(matches(["Item Class: Shields", "4% additional Physical Damage Reduction"])).toBe(false);
+  });
+
   test("groups are space-joined and custom text appended", () => {
     const settings: Settings["vendor"] = {
       resultSettings: {customText: "\"^com\"", autoCopy: false, customTextEnabled: true},
