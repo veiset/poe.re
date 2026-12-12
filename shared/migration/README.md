@@ -61,5 +61,4 @@ This assumes the live site still runs the version before the migration, so it sa
 - Collect the migration log with `page.on("console", ...)`.
 - Load the same storage into the live site too, and compare what both store and show. Only what the migration changes should differ.
 - The app's README lists the selectors for its pages.
-- Hide the consent banner (`#ncmp__tool`) so it doesn't block clicks. `browsingTopics` page errors come from the ad scripts and can be ignored.
 - Two dev servers on one `node_modules` share the app's Vite cache (`node_modules/.vite/poe` or `node_modules/.vite/poe2`), which breaks React ("Invalid hook call"). Run one at a time, or restart with `--force`.
