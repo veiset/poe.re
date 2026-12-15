@@ -446,6 +446,16 @@ export function Vendor() {
           />
 
           <p className="poe2-section-label poe2-section-label-spaced">1H weapons</p>
+          <Checkbox label="Claws" value={selectedGroup.itemClass.claws}
+                    onChange={(b) => setSelectedGroup({
+                      ...selectedGroup, itemClass: {...selectedGroup.itemClass, claws: b}
+                    })}
+          />
+          <Checkbox label="Daggers" value={selectedGroup.itemClass.daggers}
+                    onChange={(b) => setSelectedGroup({
+                      ...selectedGroup, itemClass: {...selectedGroup.itemClass, daggers: b}
+                    })}
+          />
           <Checkbox label="Wands" value={selectedGroup.itemClass.wands}
                     onChange={(b) => setSelectedGroup({
                       ...selectedGroup, itemClass: {...selectedGroup.itemClass, wands: b}
@@ -454,6 +464,21 @@ export function Vendor() {
           <Checkbox label="One Hand Maces" value={selectedGroup.itemClass.oneHandMaces}
                     onChange={(b) => setSelectedGroup({
                       ...selectedGroup, itemClass: {...selectedGroup.itemClass, oneHandMaces: b}
+                    })}
+          />
+          <Checkbox label="One Hand Swords" value={selectedGroup.itemClass.oneHandSwords}
+                    onChange={(b) => setSelectedGroup({
+                      ...selectedGroup, itemClass: {...selectedGroup.itemClass, oneHandSwords: b}
+                    })}
+          />
+          <Checkbox label="One Hand Axes" value={selectedGroup.itemClass.oneHandAxes}
+                    onChange={(b) => setSelectedGroup({
+                      ...selectedGroup, itemClass: {...selectedGroup.itemClass, oneHandAxes: b}
+                    })}
+          />
+          <Checkbox label="Flails" value={selectedGroup.itemClass.flails}
+                    onChange={(b) => setSelectedGroup({
+                      ...selectedGroup, itemClass: {...selectedGroup.itemClass, flails: b}
                     })}
           />
           <Checkbox label="Sceptres" value={selectedGroup.itemClass.sceptres}
@@ -476,6 +501,16 @@ export function Vendor() {
           <Checkbox label="Two Hand Maces" value={selectedGroup.itemClass.twoHandMaces}
                     onChange={(b) => setSelectedGroup({
                       ...selectedGroup, itemClass: {...selectedGroup.itemClass, twoHandMaces: b}
+                    })}
+          />
+          <Checkbox label="Two Hand Swords" value={selectedGroup.itemClass.twoHandSwords}
+                    onChange={(b) => setSelectedGroup({
+                      ...selectedGroup, itemClass: {...selectedGroup.itemClass, twoHandSwords: b}
+                    })}
+          />
+          <Checkbox label="Two Hand Axes" value={selectedGroup.itemClass.twoHandAxes}
+                    onChange={(b) => setSelectedGroup({
+                      ...selectedGroup, itemClass: {...selectedGroup.itemClass, twoHandAxes: b}
                     })}
           />
           <Checkbox label="Quarterstaves" value={selectedGroup.itemClass.quarterstaves}
@@ -540,6 +575,11 @@ export function Vendor() {
           <Checkbox label="Bucklers" value={selectedGroup.itemClass.bucklers}
                     onChange={(b) => setSelectedGroup({
                       ...selectedGroup, itemClass: {...selectedGroup.itemClass, bucklers: b}
+                    })}
+          />
+          <Checkbox label="Traps" value={selectedGroup.itemClass.traps}
+                    onChange={(b) => setSelectedGroup({
+                      ...selectedGroup, itemClass: {...selectedGroup.itemClass, traps: b}
                     })}
           />
         </FilterCard>

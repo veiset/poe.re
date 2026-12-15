@@ -83,6 +83,79 @@ describe("poe2 generateVendorRegex", () => {
     expect(matches(["Item Class: Shields", "4% additional Physical Damage Reduction"])).toBe(false);
   });
 
+  describe("item class", () => {
+    // The names in the ItemClasses table of PoE2 1.0.0.3.3.
+    const classNames = [
+      "Life Flasks", "Mana Flasks", "Currency", "Amulets", "Rings", "Claws", "Daggers", "Wands", "One Hand Swords",
+      "One Hand Axes", "One Hand Maces", "Bows", "Staves", "Two Hand Swords", "Two Hand Axes", "Two Hand Maces",
+      "Skill Gems", "Support Gems", "Quivers", "Belts", "Gloves", "Boots", "Body Armours", "Helmets", "Tower Shields",
+      "Small Relics", "Medium Relics", "Large Relics", "Stackable Currency", "Quest Items", "Sceptres", "Charms",
+      "Waystones", "Fishing Rods", "Map Fragments", "Hideout Doodads", "Microtransactions", "Jewels", "Divination Cards",
+      "Misc Map Items", "Leaguestones", "Pantheon Souls", "Pieces", "Abyss Jewels", "Incursion Items",
+      "Delve Socketable Currency", "Incubators", "Shards", "Shard Hearts", "Quarterstaves",
+      "Delve Stackable Socketable Currency", "Atlas Upgrade Items", "Hidden Items", "Contracts", "Heist Gear",
+      "Heist Tools", "Heist Cloaks", "Heist Brooches", "Blueprints", "Trinkets", "Heist Targets", "Expedition Logbooks",
+      "Expedition Logbook", "Archnemesis Mods", "Spears", "Crossbows", "Foci", "Instance Local Items", "Sentinels",
+      "Memories", "Flails", "Relics", "Sanctified Relics", "Breachstones", "Vault Keys", "Trial Coins", "Bucklers",
+      "Traps", "Inscribed Ultimatum", "Augment", "Tablet", "Omen", "Talismans", "Uncut Skill Gems", "Uncut Support Gems",
+      "Uncut Spirit Gems", "Transcendent Arm", "Transcendent Leg", "Targes", "Crest Shields", "Wombgifts",
+      "Pinnacle Keys", "Coin",
+    ];
+    // "shields" has its own test: it matches three classes.
+    const classOfSetting: Partial<Record<keyof VendorGroup["itemClass"], string>> = {
+      amulets: "Amulets", rings: "Rings", belts: "Belts",
+      claws: "Claws", flails: "Flails", traps: "Traps", oneHandAxes: "One Hand Axes", twoHandAxes: "Two Hand Axes",
+      daggers: "Daggers", wands: "Wands", oneHandMaces: "One Hand Maces", oneHandSwords: "One Hand Swords",
+      sceptres: "Sceptres", bows: "Bows", staves: "Staves", twoHandMaces: "Two Hand Maces",
+      twoHandSwords: "Two Hand Swords", quarterstaves: "Quarterstaves", spears: "Spears", crossbows: "Crossbows",
+      talisman: "Talismans", gloves: "Gloves", boots: "Boots", bodyArmours: "Body Armours", helmets: "Helmets",
+      quivers: "Quivers", foci: "Foci", bucklers: "Bucklers",
+    };
+    const item = (className: string) => [
+      `Item Class: ${className}`,
+      "Rarity: Magic",
+      "Sample Item of the Fox",
+      "Physical Damage: 12-20",
+      "Attacks per Second: 1.45",
+      "Requires: Level 11, 13 Str, 13 Dex",
+      "Sockets: S S",
+      "Item Level: 12",
+      "+12 to Dexterity",
+    ].join("\n");
+    const matched = (itemClass: Partial<VendorGroup["itemClass"]>) => {
+      const quoted = generateVendorRegex(vendorGroup({
+        itemClass: {...defaultSettings.vendor.vendorGroups[0].itemClass, ...itemClass},
+      }));
+      const regex = new RegExp(quoted.slice(1, -1), "im");
+      return classNames.filter((name) => regex.test(item(name)));
+    };
+
+    test.each(Object.entries(classOfSetting))("%s matches only %s", (setting, className) => {
+      expect(matched({[setting]: true})).toEqual([className]);
+    });
+
+    test("shields matches the three shield classes, also as the only class", () => {
+      const g = vendorGroup({itemClass: {...defaultSettings.vendor.vendorGroups[0].itemClass, shields: true}});
+      expect(generateVendorRegex(g)).toBe(`"s: (to|tar|cre)"`);
+      expect(matched({shields: true})).toEqual(["Tower Shields", "Targes", "Crest Shields"]);
+    });
+
+    test("daggers and swords", () => {
+      const g = vendorGroup({
+        itemClass: {...defaultSettings.vendor.vendorGroups[0].itemClass, daggers: true, oneHandSwords: true, twoHandSwords: true},
+      });
+      expect(generateVendorRegex(g)).toBe(`"s: (da|on.{7}s|tw.{7}s)"`);
+      expect(matched({daggers: true, oneHandSwords: true, twoHandSwords: true}))
+        .toEqual(["Daggers", "One Hand Swords", "Two Hand Swords"]);
+    });
+
+    test("a profile saved before a class was added has no key for it", () => {
+      const {oneHandSwords, twoHandSwords, ...saved} = defaultSettings.vendor.vendorGroups[0].itemClass;
+      const g = vendorGroup({itemClass: {...saved, staves: true} as VendorGroup["itemClass"]});
+      expect(generateVendorRegex(g)).toBe(`"s: stav"`);
+    });
+  });
+
   test("groups are space-joined and custom text appended", () => {
     const settings: Settings["vendor"] = {
       resultSettings: {customText: "\"^com\"", autoCopy: false, customTextEnabled: true},
