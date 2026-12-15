@@ -101,9 +101,10 @@ describe("poe2 generateVendorRegex", () => {
       "Uncut Spirit Gems", "Transcendent Arm", "Transcendent Leg", "Targes", "Crest Shields", "Wombgifts",
       "Pinnacle Keys", "Coin",
     ];
-    // "shields" is left out: 1.0 has no "Shields" class.
+    // "shields" has its own test: it matches three classes.
     const classOfSetting: Partial<Record<keyof VendorGroup["itemClass"], string>> = {
       amulets: "Amulets", rings: "Rings", belts: "Belts",
+      claws: "Claws", flails: "Flails", traps: "Traps", oneHandAxes: "One Hand Axes", twoHandAxes: "Two Hand Axes",
       daggers: "Daggers", wands: "Wands", oneHandMaces: "One Hand Maces", oneHandSwords: "One Hand Swords",
       sceptres: "Sceptres", bows: "Bows", staves: "Staves", twoHandMaces: "Two Hand Maces",
       twoHandSwords: "Two Hand Swords", quarterstaves: "Quarterstaves", spears: "Spears", crossbows: "Crossbows",
@@ -131,6 +132,12 @@ describe("poe2 generateVendorRegex", () => {
 
     test.each(Object.entries(classOfSetting))("%s matches only %s", (setting, className) => {
       expect(matched({[setting]: true})).toEqual([className]);
+    });
+
+    test("shields matches the three shield classes, also as the only class", () => {
+      const g = vendorGroup({itemClass: {...defaultSettings.vendor.vendorGroups[0].itemClass, shields: true}});
+      expect(generateVendorRegex(g)).toBe(`"s: (to|tar|cre)"`);
+      expect(matched({shields: true})).toEqual(["Tower Shields", "Targes", "Crest Shields"]);
     });
 
     test("daggers and swords", () => {

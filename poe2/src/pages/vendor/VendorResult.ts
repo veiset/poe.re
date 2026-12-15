@@ -137,15 +137,19 @@ function itemClass(settings: VendorGroup["itemClass"]): string | null {
     settings.amulets ? "am" : null,
     settings.rings ? "ri" : null,
     settings.belts ? "be" : null,
+    settings.claws ? "cl" : null,
     settings.daggers ? "da" : null,
     settings.wands ? "wan" : null,
     settings.oneHandMaces ? "on.{7}m" : null,
     settings.oneHandSwords ? "on.{7}s" : null,
+    settings.oneHandAxes ? "on.{7}a" : null,
+    settings.flails ? "fl" : null,
     settings.sceptres ? "sc" : null,
     settings.bows ? "bow" : null,
     settings.staves ? "stav" : null,
     settings.twoHandMaces ? "tw.{7}m" : null,
     settings.twoHandSwords ? "tw.{7}s" : null,
+    settings.twoHandAxes ? "tw.{7}a" : null,
     settings.quarterstaves ? "qua" : null,
     settings.spears ? "spe" : null,
     settings.crossbows ? "cro" : null,
@@ -156,8 +160,10 @@ function itemClass(settings: VendorGroup["itemClass"]): string | null {
     settings.helmets ? "hel" : null,
     settings.quivers ? "qui" : null,
     settings.foci ? "fo" : null,
-    settings.shields ? "sh" : null,
+    // Tower Shields, Targes and Crest Shields: there is no "Shields" class.
+    ...(settings.shields ? ["to", "tar", "cre"] : []),
     settings.bucklers ? "bu" : null,
+    settings.traps ? "trap" : null,
   ].filter((e) => e !== null);
 
   if (itemClasses.length === 0) return null;
