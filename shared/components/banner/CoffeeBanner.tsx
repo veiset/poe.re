@@ -1,7 +1,7 @@
 import React, {useReducer} from "react";
 import "./Banner.css";
 
-const CoffeeBanner = () => {
+const CoffeeBanner = ({site}: {site: string}) => {
   const currentBannerId = "banner05";
 
   const dismissedBanner = localStorage.getItem(currentBannerId);
@@ -18,9 +18,9 @@ const CoffeeBanner = () => {
     <div className="coffee-banner">
       <div className="full-size banner-content">
         <p className="banner-text banner-text-big">
-          Please consider donating: <a className="banner-link" target="_blank"
-                                       href="https://www.buymeacoffee.com/veiset"
-                                       rel="noreferrer">donate</a> to help out with server costs. Thank you!
+          Enjoying {site}? <a className="banner-link" target="_blank"
+                              href="https://www.buymeacoffee.com/veiset"
+                              rel="noreferrer">Buy me a coffee</a> to help keep the servers running. Thank you!
         </p>
       </div>
       <div>

@@ -31,7 +31,7 @@ export const Poe2Layout = () => {
     <Poe2ProfileContext.Provider value={{currentProfile, setCurrentProfile, language, setLanguage}}>
       <FavoritesProvider>
         <Poe2LeagueProvider>
-          <CoffeeBanner/>
+          <CoffeeBanner site="poe2.re"/>
           <div className="content-height-wrapper">
             <div className="content-container">
               <div className="content-links">

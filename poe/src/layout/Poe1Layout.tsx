@@ -31,7 +31,7 @@ export const Poe1Layout = () => {
     <ProfileContext.Provider value={{globalProfile, setGlobalProfile, lang, setLang}}>
       <LeagueProvider>
         <FavoritesProvider>
-          <CoffeeBanner/>
+          <CoffeeBanner site="poe.re"/>
           <div className="content-height-wrapper">
             <div className="content-container">
               <div className="content-links">
