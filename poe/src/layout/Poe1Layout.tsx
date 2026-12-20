@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from "react";
 import {Outlet} from "react-router-dom";
+import CoffeeBanner from "@shared/components/banner/CoffeeBanner";
 import PageLinks from "./PageLinks";
 import SiteFooter from "@shared/components/SiteFooter";
 import {ensureDefaultProfile, loadSettings, selectedProfile} from "@poe/utils/LocalStorage";
@@ -30,6 +31,7 @@ export const Poe1Layout = () => {
     <ProfileContext.Provider value={{globalProfile, setGlobalProfile, lang, setLang}}>
       <LeagueProvider>
         <FavoritesProvider>
+          <CoffeeBanner/>
           <div className="content-height-wrapper">
             <div className="content-container">
               <div className="content-links">
