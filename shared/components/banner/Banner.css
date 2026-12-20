@@ -1,9 +1,21 @@
+.coffee-banner {
+    text-align: center;
+    font-size: 16px;
+    color: #232323;
+    padding: 16px;
+    background-color: #ee9e64;
+}
+
 .info-banner {
     text-align: center;
     font-size: 16px;
     color: #000000;
     padding: 16px;
     background-color: #6fa6c3;
+}
+
+.banner-text-big {
+    font-size: 20px;
 }
 
 .banner-text-medium {
@@ -27,4 +39,27 @@
 
 .close-banner:hover {
     color: #ffffff;
+}
+
+.banner-link {
+    color: #232323;
+    font-weight: bold;
+    text-decoration: underline;
+    margin: 0 -3px;
+}
+
+.banner-link,
+.coffee-banner .close-banner {
+    padding: 2px 7px;
+    border-radius: 4px;
+}
+
+.coffee-banner .close-banner {
+    color: #564233;
+}
+
+.banner-link:hover,
+.coffee-banner .close-banner:hover {
+    color: #ee9e64;
+    background-color: #232323;
 }

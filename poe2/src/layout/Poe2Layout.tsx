@@ -1,6 +1,7 @@
 import React, {useEffect, useState} from "react";
 import {Outlet} from "react-router-dom";
 import {Poe2ProfileContext} from "./Poe2ProfileContext";
+import CoffeeBanner from "@shared/components/banner/CoffeeBanner";
 import Poe2PageLinks from "./Poe2PageLinks";
 import SiteFooter from "@shared/components/SiteFooter";
 import {ensureDefaultProfile, loadSettings, selectedProfile, updateSettings} from "../localStorage";
@@ -30,6 +31,7 @@ export const Poe2Layout = () => {
     <Poe2ProfileContext.Provider value={{currentProfile, setCurrentProfile, language, setLanguage}}>
       <FavoritesProvider>
         <Poe2LeagueProvider>
+          <CoffeeBanner site="poe2.re"/>
           <div className="content-height-wrapper">
             <div className="content-container">
               <div className="content-links">
