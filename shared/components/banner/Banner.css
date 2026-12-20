@@ -45,8 +45,18 @@
     color: #000000;
     font-weight: bold;
     text-decoration: underline;
+    margin: 0 -4px;
 }
 
-.banner-link:hover {
-    color: #ffffff;
+.banner-link,
+.coffee-banner .close-banner {
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.banner-link:hover,
+.coffee-banner .close-banner:hover {
+    color: #eda866;
+    background-color: #232323;
+    text-decoration: none;
 }
