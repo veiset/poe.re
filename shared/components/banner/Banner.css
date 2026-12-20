@@ -3,7 +3,7 @@
     font-size: 16px;
     color: #232323;
     padding: 16px;
-    background-color: #eda866;
+    background-color: #ee9e64;
 }
 
 .info-banner {
@@ -42,21 +42,24 @@
 }
 
 .banner-link {
-    color: #000000;
+    color: #232323;
     font-weight: bold;
     text-decoration: underline;
-    margin: 0 -4px;
+    margin: 0 -3px;
 }
 
 .banner-link,
 .coffee-banner .close-banner {
-    padding: 2px 8px;
+    padding: 2px 7px;
     border-radius: 4px;
+}
+
+.coffee-banner .close-banner {
+    color: #564233;
 }
 
 .banner-link:hover,
 .coffee-banner .close-banner:hover {
-    color: #eda866;
+    color: #ee9e64;
     background-color: #232323;
-    text-decoration: none;
 }
