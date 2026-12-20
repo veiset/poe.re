@@ -46,3 +46,7 @@
     font-weight: bold;
     text-decoration: underline;
 }
+
+.banner-link:hover {
+    color: #ffffff;
+}
