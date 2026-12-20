@@ -55,6 +55,39 @@ describe("poe2 generateVendorRegex", () => {
     expect(generateVendorRegex(g)).toBe(`"^\\+.*os sp.*ls$"`);
   });
 
+  test("trap skill level matches only the trap skills mod", () => {
+    const itemMods = defaultSettings.vendor.vendorGroups[0].itemMods;
+    const regexOf = (mods: Partial<VendorGroup["itemMods"]>) =>
+      new RegExp(generateVendorRegex(vendorGroup({itemMods: {...itemMods, ...mods}})).slice(1, -1), "im");
+    const quoted = generateVendorRegex(vendorGroup({itemMods: {...itemMods, skillLevelTrap: true}}));
+    expect(quoted).toBe(`"^\\+.*ap skills$"`);
+    const regex = regexOf({skillLevelTrap: true});
+
+    const trap = [
+      "Item Class: Traps",
+      "Rarity: Magic",
+      "Sample Trap of the Fox",
+      "Requires: Level 11, 13 Dex",
+      "Item Level: 12",
+      "+12 to Dexterity",
+    ];
+    expect(regex.test(trap.join("\n"))).toBe(false);
+    expect(regex.test([...trap, "+2 to Level of all Trap Skills"].join("\n"))).toBe(true);
+
+    // The other "+# to Level of all ..." mods in Generated.Item.ENGLISH.json of PoE2 1.0.0.5.3.
+    const others = [
+      "Skills", "Minion Skills", "Melee Skills", "Spell Skills", "Fire Spell Skills", "Cold Spell Skills",
+      "Lightning Spell Skills", "Chaos Spell Skills", "Physical Spell Skills", "Projectile Skills",
+    ].map((skills) => `+2 to Level of all ${skills}`);
+    expect(others.filter((mod) => regex.test([...trap, mod].join("\n")))).toEqual([]);
+
+    // The any-skill option covers the trap mod, and the other options don't.
+    expect(regexOf({skillLevel: true}).test("+2 to Level of all Trap Skills")).toBe(true);
+    const otherOptions = (Object.keys(itemMods) as (keyof VendorGroup["itemMods"])[])
+      .filter((key) => key.startsWith("skillLevel") && key !== "skillLevel" && key !== "skillLevelTrap");
+    expect(otherOptions.filter((key) => regexOf({[key]: true}).test("+2 to Level of all Trap Skills"))).toEqual([]);
+  });
+
   test("physical damage matches the mods and not a weapon's property line (#597)", () => {
     const g = vendorGroup({
       itemMods: {...defaultSettings.vendor.vendorGroups[0].itemMods, physical: true},
