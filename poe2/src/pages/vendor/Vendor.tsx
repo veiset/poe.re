@@ -351,6 +351,11 @@ export function Vendor() {
                       ...selectedGroup, itemMods: {...selectedGroup.itemMods, skillLevelProjectile: b}
                     })}
           />
+          <Checkbox label="+# to level of trap skills" value={selectedGroup.itemMods.skillLevelTrap}
+                    onChange={(b) => setSelectedGroup({
+                      ...selectedGroup, itemMods: {...selectedGroup.itemMods, skillLevelTrap: b}
+                    })}
+          />
           <p className="poe2-section-label poe2-section-label-spaced">Item modifiers (attributes)</p>
           <Checkbox label="Strength" value={selectedGroup.itemMods.strength}
                     onChange={(b) => setSelectedGroup({
